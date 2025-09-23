@@ -9,7 +9,7 @@ import time
 ROOT_DIR = Path(__file__).parent.parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from .auth import verify_token
+from api.auth import verify_token
 from src.models.predictor import CatDogPredictor
 from src.monitoring.metrics import time_inference, log_inference_time
 
