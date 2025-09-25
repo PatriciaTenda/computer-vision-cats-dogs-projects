@@ -94,6 +94,8 @@ python scripts/run_api.py
 
 ![Web APP](/docs/img/web.png "Application web du projet")
 
+## 📄 Base de données
+
 ## 📄 Licence
 
 MIT - voir LICENSE pour plus de détails.
