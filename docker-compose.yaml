@@ -1,0 +1,32 @@
+#  Version de la syntaxe Docker Compose
+#  version: "3.9" -- Plus besoin d'écrire cette ligne depuis la V2 de docker-compose detecte automatiquement la version utilisée 
+#  en fonction de la version de Docker utilisée
+
+
+#  Définition des services (conteneurs)
+services:
+
+  #  Service PostgreSQL
+  postgres:
+    image: postgres:latest  #  Version la plus recente et stable de postgresSQL
+    container_name: cats_dogs_cnn_postgres
+    restart: unless-stopped #always
+    env_file:
+      - .env                #  Charger les variables d’environnement depuis le fichier .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}          #  username
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}  #  password
+      POSTGRES_DB: ${POSTGRES_DB}              #  database name
+    ports:
+      - "5434:5432"         #  Expose le port PostgreSQL localement
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  #  Volume persistant
+
+
+# Déclaration du volume
+volumes:
+  postgres_data:
+
+#  Fin du fichier docker-compose.yaml
+#  Note: Pour lancer le conteneur, utilisez la commande : docker-compose up -d
+#  Pour arrêter le conteneur, utilisez la commande : docker-compose down
