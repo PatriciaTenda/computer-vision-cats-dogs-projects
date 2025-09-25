@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS class (
+  class_id SERIAL PRIMARY KEY,
+  class_name VARCHAR(50) UNIQUE NOT NULL
+);
