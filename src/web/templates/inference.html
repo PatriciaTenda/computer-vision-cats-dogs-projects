@@ -55,7 +55,53 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
 <script>
+/*Logique pour envoyer le feedback avant plusieurs cas*/
+
+
+
+/*Interception (un peu plus bas) et stockage de la prediction globalement (ici)*/
+let prediction = "";
+let updatedId = false;
+
+/*fonction pour envoyer a la route feedback le feedback ansi que la prediction*/
+function sendFeedback(feedback='RAS', updated_id=updatedId) {
+  const token = document.getElementById("apiToken").value;
+  let data = { 
+    'feedback':feedback,
+    'prediction' : prediction,
+    'updated_id': updated_id,
+   };
+   
+   alert(data.feedback + "->" + data.prediction);
+  axios.post(
+    "/api/feedback",
+    data,
+    {
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    }
+  )
+  .then(response => {
+    alert("ok");
+    console.log(response.data);
+    updatedId = response.data.updated_id;
+    alert(updatedId)
+  })
+  .catch(error => {
+    alert("quelque chose s'est mal passé");
+    console.error(error);
+  });
+
+}
+/*fin de la fonction*/
+
+
+
 document.getElementById('imageFile').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
@@ -80,7 +126,12 @@ document.getElementById('predictionForm').addEventListener('submit', async funct
     const predictBtn = document.getElementById('predictBtn');
     
     const file = fileInput.files[0];
+
     const token = tokenInput.value;
+    
+    /*Petites mofifs importantes pour le feedback
+    let feedback = 1;
+    Fin modifs */
     
     if (!file) {
         alert('Veuillez sélectionner une image');
@@ -107,6 +158,8 @@ document.getElementById('predictionForm').addEventListener('submit', async funct
         
         if (response.ok) {
             const isDog = data.prediction === 'Dog';
+
+            prediction = data.prediction /*In terception de la prediction*/
             const emoji = isDog ? '🐶' : '🐱';
             const bgColor = isDog ? 'bg-warning' : 'bg-success';
             
@@ -126,6 +179,16 @@ document.getElementById('predictionForm').addEventListener('submit', async funct
                         </div>
                     </div>
                 </div>
+
+                <!-- Code HTML ajouté pour le feedback -->
+                
+                <div class="user-feedback">
+                    <p>La prediction vous semble t'elle corecte ?<p/>
+                        <div>
+                            <span onclick="sendFeedback('OUI')">Oui : 😊</span>
+                            <span onclick="sendFeedback('NON')">Non : 😞</span>
+                        </div>
+                </div>
             `;
         } else {
             result.innerHTML = `
@@ -137,6 +200,8 @@ document.getElementById('predictionForm').addEventListener('submit', async funct
         }
         
         result.style.display = 'block';
+        updatedId = false;
+        sendFeedback();
         
     } catch (error) {
         result.innerHTML = `

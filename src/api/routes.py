@@ -1,6 +1,7 @@
 from fastapi import APIRouter, File, UploadFile, HTTPException, Depends, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
+from src.database.connection import db_conn
 import sys
 from pathlib import Path
 import time
@@ -127,4 +128,56 @@ async def health_check():
     return {
         "status": "healthy",
         "model_loaded": predictor.is_loaded()
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+@router.post("/api/feedback")
+async def feedback_api(request: Request, token: str = Depends(verify_token)):
+    # Récupérer le JSON brut envoyé par le front
+    data = await request.json()
+    
+    
+    feedback = data.get("feedback")
+    prediction = data.get("prediction")
+    updated_id = data.get("updated_id")
+
+
+    
+    # Cas 1 : Sauvegarde automatique du feedback utilisateur
+    #   Création d’un nouveau feedback
+    #   Cela signifie que l’utilisateur vient de lancer une nouvelle prédiction et que l’on sauvegarde automatiquement un feedback par défaut
+    #   ("RAS" = rien à signaler).
+    
+
+    if updated_id == False:
+        updated_id = "created"
+
+
+
+
+    # Cas 2 : Mise à jour du feedback si donnée par le user 
+    #   Le front utilise l’ID déjà reçu lors de la création pour mettre à jour ce feedback.
+    #   Si l’utilisateur relance une prédiction ou recharge la page, updated_id repasse à False et on recrée.
+
+
+    else : 
+        updated_id = "updated"
+        
+
+    # Réponse simple
+    return {
+        "status": "ok",
+        "updated_id": updated_id,
     }
